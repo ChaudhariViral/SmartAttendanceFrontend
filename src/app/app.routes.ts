@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Employees } from './pages/employees/employees';
+import { Attendance } from './pages/attendance/attendance';
+import { Reports } from './pages/reports/reports';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    {
+        path:'',
+        component: Dashboard
+    },
+    {
+        path: 'employees',
+        component: Employees
+    },
+    {
+        path: 'attendance',
+        component: Attendance
+    },
+    {
+        path: 'reports',
+        component: Reports
+    }
+];
