@@ -1,3 +1,103 @@
-<h2>
-    Employees Page
+<h2 class="mb-4">
+    Employees
 </h2>
+
+<div class="card p-4 shadow mb-4">
+
+    <div class="row">
+
+        <div class="col-md-6 mb-3">
+
+            <input type="text"
+                   class="form-control"
+                   placeholder="Full Name"
+                   [(ngModel)]="employee.fullname">
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <input type="email"
+                   class="form-control"
+                   placeholder="Email"
+                   [(ngModel)]="employee.email">
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <input type="text"
+                   class="form-control"
+                   placeholder="Phone"
+                   [(ngModel)]="employee.phone">
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <input type="text"
+                   class="form-control"
+                   placeholder="Department"
+                   [(ngModel)]="employee.department">
+
+        </div>
+
+        <div class="col-md-12 mb-3">
+
+            <input type="text"
+                   class="form-control"
+                   placeholder="Face Image"
+                   [(ngModel)]="employee.faceImage">
+
+        </div>
+
+        <div class="col-md-12">
+
+            <button class="btn btn-primary"
+                    (click)="addEmployee()">
+
+                Add Employee
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card p-4 shadow">
+
+    <table class="table table-bordered">
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <tr *ngFor="let emp of employees">
+
+                <td>{{ emp.employeeId }}</td>
+                <td>{{ emp.fullname }}</td>
+                <td>{{ emp.email }}</td>
+                <td>{{ emp.phone }}</td>
+                <td>{{ emp.department }}</td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>

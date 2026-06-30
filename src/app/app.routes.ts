@@ -3,6 +3,7 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Employees } from './pages/employees/employees';
 import { Attendance } from './pages/attendance/attendance';
 import { Reports } from './pages/reports/reports';
+import { FaceRecognitionComponent } from './pages/face-recognition/face-recognition';
 
 export const routes: Routes = [
     {
@@ -20,5 +21,9 @@ export const routes: Routes = [
     {
         path: 'reports',
         component: Reports
+    },
+    {
+        path: 'face-recognition',
+        component: FaceRecognitionComponent
     }
 ];
