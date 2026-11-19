@@ -1,17 +1,149 @@
-<div class="container mt-4">
+<div class="face-recognition-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-camera-video-fill text-primary"></i> Biometric Attendance Kiosk
+      </h1>
+      <p class="page-subtitle">Real-time contactless facial identification & automatic attendance marking station</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/face-registration" class="btn-app btn-app-outline">
+        <i class="bi bi-person-plus-fill"></i> Enroll New Face
+      </a>
+      <a routerLink="/attendance" class="btn-app btn-app-primary">
+        <i class="bi bi-calendar-check"></i> View Attendance Logs
+      </a>
+    </div>
+  </div>
 
-    <h2>Face Recognition</h2>
+  <div class="row g-4">
+    <!-- Main Camera Kiosk Terminal -->
+    <div class="col-lg-8">
+      <div class="app-card kiosk-terminal-card">
+        <!-- Terminal Header -->
+        <div class="kiosk-terminal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="live-indicator-dot"></span>
+            <span class="fw-bold text-white fs-7 font-monospace">KIOSK STATION 01 // LIVE FEED</span>
+          </div>
 
-    <div class="card p-3">
-
-        <webcam #webcam></webcam>
-
-        <div class="mt-3">
-
-            <h4>{{status}}</h4>
-
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+              <i class="bi bi-person-check"></i> {{ employees.length }} Enrolled
+            </span>
+            <span class="badge"
+                  [class.bg-success]="statusState === 'success' || statusState === 'idle'"
+                  [class.bg-warning]="statusState === 'scanning'"
+                  [class.bg-danger]="statusState === 'unknown' || statusState === 'error'">
+              {{ statusState | uppercase }}
+            </span>
+          </div>
         </div>
 
+        <!-- Camera Viewport Container -->
+        <div class="kiosk-camera-viewport">
+          <video
+            #video
+            class="kiosk-feed-video"
+            autoplay
+            muted
+            playsinline>
+          </video>
+
+          <!-- Biometric HUD Overlay -->
+          <div class="biometric-hud-overlay">
+            <div class="hud-target-box"
+                 [class.hud-scanning]="statusState === 'scanning'"
+                 [class.hud-success]="statusState === 'success'"
+                 [class.hud-unknown]="statusState === 'unknown'">
+              <div class="hud-corner top-left"></div>
+              <div class="hud-corner top-right"></div>
+              <div class="hud-corner bottom-left"></div>
+              <div class="hud-corner bottom-right"></div>
+
+              <div class="hud-scan-line"></div>
+            </div>
+          </div>
+
+          <!-- VERIFICATION SUCCESS POPUP CARD OVERLAY -->
+          <div *ngIf="verifiedEmployee" class="verification-success-overlay">
+            <div class="verification-badge-card">
+              <div class="success-icon-ring">
+                <i class="bi bi-check-lg"></i>
+              </div>
+              <h4 class="emp-verified-name">{{ verifiedEmployee.fullname || verifiedEmployee.fullName }}</h4>
+              <p class="emp-verified-dept">Employee ID: #{{ verifiedEmployee.employeeId }}</p>
+              <div class="alert-message-pill">
+                <i class="bi bi-bell-fill me-1"></i> {{ verifiedMessage }}
+              </div>
+              <div class="cooldown-timer mt-3 text-muted small">
+                Resetting scanner in <span class="badge bg-dark font-monospace">{{ cooldownSeconds }}s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Footer Status Bar -->
+        <div class="kiosk-terminal-footer">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <i [class]="statusState === 'success' ? 'bi bi-check-circle-fill text-success' : (statusState === 'unknown' ? 'bi bi-x-circle-fill text-danger' : 'bi bi-shield-check text-primary')"></i>
+              <span class="status-msg-text">{{ status }}</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <span class="text-white-50 small font-monospace">
+                <i class="bi bi-clock"></i> Auto-Marking Enabled
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <!-- Right Side: Kiosk Session Activity Feed & Instructions -->
+    <div class="col-lg-4">
+      <div class="app-card h-100">
+        <div class="app-card-header">
+          <h3 class="app-card-title">
+            <i class="bi bi-list-check text-primary"></i> Session Check-Ins
+          </h3>
+          <span class="badge bg-secondary-subtle text-secondary">{{ sessionPunches.length }} Scanned</span>
+        </div>
+
+        <div class="app-card-body p-0">
+          <div *ngIf="sessionPunches.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-camera-video fs-1 d-block mb-2 opacity-50"></i>
+            <div>No check-ins during this session yet.</div>
+            <div class="small mt-1 text-muted">Step in front of the camera to verify.</div>
+          </div>
+
+          <div class="list-group list-group-flush" *ngIf="sessionPunches.length > 0">
+            <div *ngFor="let punch of sessionPunches" class="list-group-item py-3 px-3">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-bold text-dark">{{ punch.name }}</div>
+                  <div class="small text-muted font-monospace">{{ punch.time }}</div>
+                </div>
+                <span class="app-badge badge-present">
+                  <i class="bi bi-check-circle-fill"></i> {{ punch.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal Tips Footer -->
+        <div class="p-3 bg-light border-top mt-auto">
+          <div class="d-flex gap-2 text-muted small">
+            <i class="bi bi-lightbulb-fill text-warning flex-shrink-0 mt-1"></i>
+            <div>
+              <strong>Kiosk Tip:</strong> The neural network continuously scans at 30 FPS. Stand 1-2 feet away with your face centered.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

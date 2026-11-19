@@ -1,3 +1,179 @@
-<h2>
-    Attendance Page
-</h2>
+<div class="attendance-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-calendar-check-fill text-primary"></i> Attendance Logs
+      </h1>
+      <p class="page-subtitle">Historical records and live timestamped check-ins from facial recognition</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-app btn-app-outline" (click)="exportToCSV()">
+        <i class="bi bi-file-earmark-spreadsheet-fill text-success"></i> Export CSV
+      </button>
+      <a routerLink="/face-recognition" class="btn-app btn-app-primary">
+        <i class="bi bi-camera-fill"></i> Biometric Scanner
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Total Logged Punches</p>
+            <div class="stat-value">{{ totalLogsCount }}</div>
+            <div class="stat-trend text-muted mt-1">All-time biometric records</div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-primary">
+            <i class="bi bi-journal-text"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Punches Today</p>
+            <div class="stat-value text-success">{{ todayCount }}</div>
+            <div class="stat-trend text-success mt-1">Active verified check-ins</div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-success">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Filtered Results</p>
+            <div class="stat-value text-info">{{ filteredList.length }}</div>
+            <div class="stat-trend text-muted mt-1">Matching current filters</div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-warning">
+            <i class="bi bi-filter-circle-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="app-card mb-4">
+    <div class="app-card-body p-3">
+      <div class="row g-3 align-items-center">
+        <!-- Search input -->
+        <div class="col-md-5">
+          <div class="search-input-group">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text"
+                   class="app-form-control search-input"
+                   placeholder="Search employee name or status..."
+                   [(ngModel)]="searchTerm"
+                   (input)="applyFilters()">
+          </div>
+        </div>
+
+        <!-- Date Filter Buttons -->
+        <div class="col-md-4">
+          <div class="btn-group w-100" role="group">
+            <button type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="dateFilter === 'all'"
+                    [class.btn-outline-secondary]="dateFilter !== 'all'"
+                    (click)="dateFilter = 'all'; applyFilters()">
+              All Dates
+            </button>
+            <button type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="dateFilter === 'today'"
+                    [class.btn-outline-secondary]="dateFilter !== 'today'"
+                    (click)="dateFilter = 'today'; applyFilters()">
+              Today
+            </button>
+            <button type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="dateFilter === 'custom'"
+                    [class.btn-outline-secondary]="dateFilter !== 'custom'"
+                    (click)="dateFilter = 'custom'; applyFilters()">
+              Custom
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Date Picker if selected -->
+        <div *ngIf="dateFilter === 'custom'" class="col-md-3">
+          <input type="date"
+                 class="app-form-control"
+                 [(ngModel)]="customDate"
+                 (change)="applyFilters()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <div class="app-card">
+    <div class="app-table-container">
+      <table class="app-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Check-in Time</th>
+            <th>Verification Mode</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="filteredList.length === 0">
+            <td colspan="5" class="text-center py-5 text-muted">
+              <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+              No attendance logs found matching your criteria.
+            </td>
+          </tr>
+          <tr *ngFor="let item of filteredList">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <div class="app-avatar">
+                  {{ getInitials(item.employeeName) }}
+                </div>
+                <div>
+                  <div class="fw-bold text-dark">{{ item.employeeName }}</div>
+                  <div class="text-muted small">Record #{{ item.attendanceId }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-calendar3 text-muted"></i>
+                <span class="fw-medium">{{ item.date | date:'dd MMM yyyy' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-clock text-muted"></i>
+                <span class="font-monospace fw-bold">{{ item.date | date:'hh:mm:ss a' }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="app-badge badge-info">
+                <i class="bi bi-person-bounding-box"></i> Face AI Biometrics
+              </span>
+            </td>
+            <td>
+              <span class="app-badge badge-present">
+                <i class="bi bi-check-circle-fill"></i> {{ item.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

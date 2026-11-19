@@ -1,25 +1,15 @@
-<div class="container-fluid">
+<div class="app-layout">
+  <!-- Left Fixed / Sticky Sidebar -->
+  <aside class="app-sidebar-pane">
+    <app-sidebar></app-sidebar>
+  </aside>
 
-    <div class="row">
+  <!-- Right Main Content -->
+  <div class="app-main-pane">
+    <app-navbar></app-navbar>
 
-        <div class="col-md-2 p-0">
-
-            <app-sidebar></app-sidebar>
-
-        </div>
-
-        <div class="col-md-10 p-0">
-
-            <app-navbar></app-navbar>
-
-            <div class="p-4">
-
-                <router-outlet></router-outlet>
-
-            </div>
-
-        </div>
-
-    </div>
-
+    <main class="app-content-container">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
 </div>

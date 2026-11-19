@@ -1,7 +1,34 @@
-<nav class="navbar navbar-dark bg-primary px-3">
+<header class="navbar-wrapper">
+  <div class="navbar-left">
+    <div class="breadcrumb-info">
+      <span class="system-title">Workspace Portal</span>
+      <span class="system-sub">Facial Biometrics & Workforce Management</span>
+    </div>
+  </div>
 
-    <span class="navbar-brand mb-0 h1">
-        Admin Dashboard
-    </span>
+  <div class="navbar-right">
+    <!-- Live Digital Clock -->
+    <div class="live-clock-badge">
+      <i class="bi bi-clock-history"></i>
+      <span class="time-text">{{ currentTime | date:'hh:mm:ss a' }}</span>
+      <span class="date-text">{{ currentTime | date:'EEE, dd MMM yyyy' }}</span>
+    </div>
 
-</nav>
+    <!-- Quick Kiosk Button -->
+    <a routerLink="/face-recognition" class="btn-quick-scan">
+      <i class="bi bi-camera-fill"></i>
+      <span>Mark Attendance</span>
+    </a>
+
+    <!-- Admin Profile Pill -->
+    <div class="user-pill">
+      <div class="user-avatar">
+        <span>AD</span>
+      </div>
+      <div class="user-meta">
+        <span class="user-name">Administrator</span>
+        <span class="user-role">System Admin</span>
+      </div>
+    </div>
+  </div>
+</header>

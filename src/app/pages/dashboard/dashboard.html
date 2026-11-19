@@ -1,43 +1,231 @@
-<h2>
-    Dashboard
-</h2>
+<div class="dashboard-page">
+  <!-- Top Header Banner -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-grid-1x2-fill text-primary"></i> Dashboard Overview
+      </h1>
+      <p class="page-subtitle">Real-time attendance analytics and biometric identification metrics</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-app btn-app-outline" (click)="loadDashboardData()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <a routerLink="/face-recognition" class="btn-app btn-app-primary">
+        <i class="bi bi-camera-fill"></i> Launch Scanner
+      </a>
+    </div>
+  </div>
 
-<div class="row mt-4">
-
-    <div class="col-md-4">
-
-        <div class="card p-3 shadow">
-
-            <h5>Total Employees</h5>
-
-            <h3>50</h3>
-
+  <!-- Metric Statistics Grid -->
+  <div class="row g-3 mb-4">
+    <!-- Total Staff -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Total Workforce</p>
+            <div class="stat-value">{{ summary.totalEmployees }}</div>
+            <div class="stat-trend text-muted mt-2">
+              <i class="bi bi-people"></i> Registered Personnel
+            </div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-primary">
+            <i class="bi bi-people-fill"></i>
+          </div>
         </div>
-
+      </div>
     </div>
 
-    <div class="col-md-4">
-
-        <div class="card p-3 shadow">
-
-            <h5>Present Today</h5>
-
-            <h3>40</h3>
-
+    <!-- Present Today -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Present Today</p>
+            <div class="stat-value text-success">{{ summary.presentToday }}</div>
+            <div class="stat-trend text-success mt-2">
+              <i class="bi bi-check-circle-fill"></i> On-duty now
+            </div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-success">
+            <i class="bi bi-person-check-fill"></i>
+          </div>
         </div>
-
+      </div>
     </div>
 
-    <div class="col-md-4">
-
-        <div class="card p-3 shadow">
-
-            <h5>Absent Today</h5>
-
-            <h3>10</h3>
-
+    <!-- Absent Today -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Absent / Pending</p>
+            <div class="stat-value text-danger">{{ summary.absentToday }}</div>
+            <div class="stat-trend text-danger mt-2">
+              <i class="bi bi-x-circle-fill"></i> Not clocked in
+            </div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-danger">
+            <i class="bi bi-person-x-fill"></i>
+          </div>
         </div>
-
+      </div>
     </div>
 
+    <!-- Attendance Rate -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-card-inner">
+          <div>
+            <p class="stat-label">Attendance Rate</p>
+            <div class="stat-value text-primary">{{ summary.attendancePercentage }}%</div>
+            <div class="progress mt-2" style="height: 6px; width: 110px;">
+              <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="summary.attendancePercentage"></div>
+            </div>
+          </div>
+          <div class="stat-icon-wrapper stat-icon-warning">
+            <i class="bi bi-pie-chart-fill"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Banner -->
+  <div class="app-card mb-4 quick-actions-panel">
+    <div class="app-card-body p-4">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-6">
+          <h4 class="mb-1 text-white">Biometric Face Recognition Active</h4>
+          <p class="text-white-50 mb-0">
+            <strong>{{ registeredFacesCount }} of {{ summary.totalEmployees }}</strong> employees enrolled with facial biometric descriptors.
+          </p>
+        </div>
+        <div class="col-lg-6 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+          <a routerLink="/face-registration" class="btn-app btn-glass">
+            <i class="bi bi-person-plus-fill"></i> Enroll New Face
+          </a>
+          <a routerLink="/face-recognition" class="btn-app btn-light-glow">
+            <i class="bi bi-camera-fill"></i> Open Live Kiosk
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Split: Recent Attendance Log & Quick Management -->
+  <div class="row g-4">
+    <!-- Live Attendance Activity Feed -->
+    <div class="col-lg-8">
+      <div class="app-card h-100">
+        <div class="app-card-header">
+          <h3 class="app-card-title">
+            <i class="bi bi-clock-history text-primary"></i> Recent Attendance Activity
+          </h3>
+          <a routerLink="/attendance" class="btn-app btn-app-outline py-1 px-2" style="font-size: 0.75rem;">
+            View All Logs <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+        <div class="app-card-body p-0">
+          <div *ngIf="recentAttendance.length === 0" class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            No attendance marked yet today.
+          </div>
+
+          <div *ngIf="recentAttendance.length > 0" class="table-responsive">
+            <table class="app-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of recentAttendance">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="app-avatar">
+                        {{ getEmployeeInitials(item.employeeName) }}
+                      </div>
+                      <span class="fw-semibold">{{ item.employeeName }}</span>
+                    </div>
+                  </td>
+                  <td class="text-muted">{{ item.date | date:'dd MMM yyyy' }}</td>
+                  <td>
+                    <span class="fw-medium font-monospace">{{ item.date | date:'hh:mm a' }}</span>
+                  </td>
+                  <td>
+                    <span class="app-badge badge-present">
+                      <i class="bi bi-check-circle-fill"></i> {{ item.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Shortcuts & System Status -->
+    <div class="col-lg-4">
+      <div class="app-card h-100">
+        <div class="app-card-header">
+          <h3 class="app-card-title">
+            <i class="bi bi-lightning-charge-fill text-warning"></i> Quick Actions
+          </h3>
+        </div>
+        <div class="app-card-body d-flex flex-column gap-3">
+          <a routerLink="/employees" class="quick-action-link">
+            <div class="quick-action-icon bg-primary-subtle text-primary">
+              <i class="bi bi-person-lines-fill"></i>
+            </div>
+            <div class="quick-action-info">
+              <div class="title">Manage Employees</div>
+              <div class="desc">Add, edit, or search workforce records</div>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+          </a>
+
+          <a routerLink="/face-registration" class="quick-action-link">
+            <div class="quick-action-icon bg-success-subtle text-success">
+              <i class="bi bi-camera"></i>
+            </div>
+            <div class="quick-action-info">
+              <div class="title">Biometric Registration</div>
+              <div class="desc">Capture and train face AI embeddings</div>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+          </a>
+
+          <a routerLink="/reports" class="quick-action-link">
+            <div class="quick-action-icon bg-info-subtle text-info">
+              <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+            <div class="quick-action-info">
+              <div class="title">Analytics & Reports</div>
+              <div class="desc">Export CSV and view monthly breakdowns</div>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+          </a>
+
+          <!-- Biometric Engine Status Card -->
+          <div class="system-health-box mt-auto">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-dark fs-7">AI Engine</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle">
+                <i class="bi bi-cpu"></i> Ready
+              </span>
+            </div>
+            <p class="text-muted small mb-0">
+              FaceAPI TinyFace + Landmark68 models loaded in browser runtime.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

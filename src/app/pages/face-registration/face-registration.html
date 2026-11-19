@@ -1,0 +1,147 @@
+<div class="face-registration-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-person-bounding-box text-primary"></i> Biometric Face Enrollment
+      </h1>
+      <p class="page-subtitle">Capture high-dimensional facial descriptors to enable automated kiosk identification</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/face-recognition" class="btn-app btn-app-outline">
+        <i class="bi bi-camera-video"></i> Test Live Scanner
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div *ngIf="alertMessage" [class]="'app-toast app-toast-' + alertType">
+    <div class="d-flex align-items-center gap-2">
+      <i [class]="alertType === 'success' ? 'bi bi-check-circle-fill' : 'bi bi-exclamation-triangle-fill'"></i>
+      <span>{{ alertMessage }}</span>
+    </div>
+    <button class="btn-close btn-close-sm" (click)="alertMessage = null"></button>
+  </div>
+
+  <div class="row g-4">
+    <!-- Camera Viewport & Overlay -->
+    <div class="col-lg-7">
+      <div class="app-card scanner-kiosk-card">
+        <div class="app-card-header d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <span class="live-dot"></span>
+            <span class="fw-bold text-dark fs-7">ENROLLMENT CAM</span>
+          </div>
+          <span class="badge" [class.bg-success]="isModelLoaded" [class.bg-warning]="!isModelLoaded">
+            <i class="bi bi-cpu"></i> {{ isModelLoaded ? 'AI Ready' : 'Loading Weights...' }}
+          </span>
+        </div>
+
+        <div class="scanner-viewport-wrapper">
+          <video
+            #video
+            class="kiosk-video"
+            autoplay
+            muted
+            playsinline>
+          </video>
+
+          <!-- Hidden snapshot canvas for frame capture -->
+          <canvas #canvas class="d-none"></canvas>
+
+          <!-- Biometric Viewfinder Guides -->
+          <div class="biometric-guide-overlay">
+            <div class="corner-bracket top-left"></div>
+            <div class="corner-bracket top-right"></div>
+            <div class="corner-bracket bottom-left"></div>
+            <div class="corner-bracket bottom-right"></div>
+
+            <div class="face-target-oval" [class.pulsing]="isCapturing">
+              <span class="guide-tip">ALIGN FACE HERE</span>
+            </div>
+
+            <!-- Laser Scanning Beam -->
+            <div *ngIf="isCapturing" class="scanning-laser-line"></div>
+          </div>
+        </div>
+
+        <div class="status-bar-pane">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle text-primary"></i>
+            <span class="status-text">{{ status }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrollment Controls & Employee Profile Form -->
+    <div class="col-lg-5">
+      <div class="app-card h-100">
+        <div class="app-card-header">
+          <h3 class="app-card-title">
+            <i class="bi bi-person-lines-fill text-primary"></i> Target Profile
+          </h3>
+        </div>
+        <div class="app-card-body d-flex flex-column gap-3">
+          <div>
+            <label class="app-form-label">Select Employee to Enroll <span class="text-danger">*</span></label>
+            <select
+              class="app-form-select"
+              [(ngModel)]="selectEmployeeId"
+              (change)="onEmployeeSelect()">
+              <option [value]="0">-- Choose Employee from Directory --</option>
+              <option *ngFor="let emp of employees" [value]="emp.employeeId">
+                {{ emp.fullname }} ({{ emp.department || 'General' }}) - #{{ emp.employeeId }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Employee Card Preview if selected -->
+          <div *ngIf="selectedEmployee" class="selected-emp-preview app-card p-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="app-avatar" style="width: 44px; height: 44px;">
+                <img *ngIf="capturedThumbnail" [src]="capturedThumbnail" alt="Captured Frame">
+                <span *ngIf="!capturedThumbnail">{{ selectedEmployee.fullname.substring(0,2).toUpperCase() }}</span>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-bold text-dark">{{ selectedEmployee.fullname }}</div>
+                <div class="text-muted small">{{ selectedEmployee.email }} • {{ selectedEmployee.department }}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+              <span class="small text-muted">Current Biometrics:</span>
+              <span *ngIf="selectedEmployee.faceDescriptor" class="app-badge badge-present">
+                <i class="bi bi-check-circle"></i> Registered
+              </span>
+              <span *ngIf="!selectedEmployee.faceDescriptor" class="app-badge badge-absent">
+                <i class="bi bi-x-circle"></i> Not Registered
+              </span>
+            </div>
+          </div>
+
+          <!-- Step Instructions -->
+          <div class="enrollment-instructions">
+            <h6 class="fw-bold mb-2 text-dark fs-7">Enrollment Best Practices:</h6>
+            <ul class="text-muted small mb-0 ps-3">
+              <li>Look straight into the camera lens with a neutral expression.</li>
+              <li>Ensure good front-facing lighting without strong backlights.</li>
+              <li>Avoid wearing hats, dark glasses, or masks during registration.</li>
+            </ul>
+          </div>
+
+          <!-- Action Button -->
+          <div class="mt-auto pt-3">
+            <button
+              class="btn-app btn-app-primary w-100 py-3 fs-6"
+              [disabled]="!selectEmployeeId || selectEmployeeId === 0 || isCapturing"
+              (click)="registerFace()">
+              <span *ngIf="isCapturing" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!isCapturing" class="bi bi-camera-fill me-2"></i>
+              {{ isCapturing ? 'Processing Face Vectors...' : 'Capture & Save Biometric Face ID' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

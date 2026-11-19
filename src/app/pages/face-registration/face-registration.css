@@ -1,0 +1,123 @@
+.face-registration-page {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.scanner-kiosk-card {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+.scanner-kiosk-card .app-card-header {
+  background-color: #1e293b;
+  border-bottom: 1px solid #334155;
+}
+
+.scanner-kiosk-card .app-card-header .text-dark {
+  color: #f8fafc !important;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: pulse-ring 1.2s infinite;
+}
+
+.scanner-viewport-wrapper {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  background-color: #020617;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kiosk-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror view for natural user experience */
+}
+
+/* Biometric Viewfinder Overlay */
+.biometric-guide-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.corner-bracket {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #38bdf8;
+}
+
+.top-left { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+.top-right { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+.bottom-left { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+.bottom-right { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+.face-target-oval {
+  width: 220px;
+  height: 280px;
+  border: 2px dashed rgba(56, 189, 248, 0.6);
+  border-radius: 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1rem;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+  transition: all 0.3s ease;
+}
+
+.face-target-oval.pulsing {
+  border-color: #10b981;
+  border-style: solid;
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+}
+
+.guide-tip {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  background-color: rgba(15, 23, 42, 0.7);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.status-bar-pane {
+  padding: 0.85rem 1.25rem;
+  background-color: #1e293b;
+  border-top: 1px solid #334155;
+  color: #94a3b8;
+  font-size: 0.8125rem;
+}
+
+.status-text {
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+.selected-emp-preview {
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-color);
+}
+
+.enrollment-instructions {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
